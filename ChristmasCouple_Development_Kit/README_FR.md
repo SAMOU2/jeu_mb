@@ -24,7 +24,11 @@ Ce kit rassemble la conception fonctionnelle, l'architecture technique, le plan 
    - TextMeshPro (généralement déjà disponible)
 4. Copier le contenu de `UnityStarter/Assets/_ChristmasCouple/` dans le dossier correspondant de votre projet Unity.
 5. Lire `Documentation/TDD.md` avant d'implémenter le multijoueur.
-6. Créer les scènes listées dans le TDD et les ajouter aux Build Profiles.
+6. Pour le prototype actuel : créer une scène vide, ajouter un GameObject avec le composant `GameBootstrap`, appuyer sur Play. Détails dans `UnityStarter/Assets/_ChristmasCouple/PROJECT_SETUP.txt`.
+
+## État du développement
+
+Le starter inclut désormais le gameplay des jalons **M0/M1** : déplacement, caméra, combat (boules de neige + nova de givre), 4 types d'ennemis avec boss, mission 1 « Le sapin s'éteint », sauvegarde, HUD et contrôles tactiles. Voir **`Documentation/DEV_STATUS.md`** pour le détail, les limites et les prochaines étapes (M2 vertical slice, M3 multijoueur).
 
 ## Limites importantes
 

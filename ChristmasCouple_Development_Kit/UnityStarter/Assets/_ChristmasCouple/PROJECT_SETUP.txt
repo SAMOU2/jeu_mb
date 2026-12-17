@@ -1,17 +1,63 @@
-UNITY STARTER SETUP
+UNITY STARTER SETUP — Christmas Couple (mise à jour : développement M0/M1)
 
-1. Create a Unity 6 LTS project using the Universal 3D template.
-2. Install Input System and Cinemachine from Package Manager.
+=== DÉMARRAGE RAPIDE (2 minutes) ===
+
+1. Create a Unity 6 LTS project using the Universal 3D (URP) template.
+   Project name: ChristmasCouple
+2. Install via Package Manager:
+   - Input System   (then set Project Settings > Player > Active Input Handling
+     to "Input System Package (New)" or "Both")
+   - Cinemachine
+   - Netcode for GameObjects
+   - Multiplayer Services (or the UGS packages matching your editor version)
+   - TextMeshPro
+   - AI Navigation
 3. Copy Assets/_ChristmasCouple into your Unity project's Assets folder.
-4. In Project Settings > Player > Active Input Handling, choose Input System Package (New) or Both.
-5. Create a Boot scene and add an empty GameObject with GameBootstrap.
-6. Create a ground Plane and a Capsule player.
-7. Add CharacterController and PlayerMotor to the Capsule.
-8. Assign the Main Camera transform to PlayerMotor.cameraTransform.
-9. Add ThirdPersonCamera to Main Camera and assign the player as target.
-10. Press Play and test WASD.
+4. Create a NEW EMPTY SCENE (File > New Scene > Empty).
+5. Create an empty GameObject, name it "Game", add the component:
+   ChristmasCouple.Core.GameBootstrap
+6. Press Play.
+   -> The Christmas village prototype builds itself at runtime.
+   -> Click "Jouer la mission 1" in the main menu.
 
-NOTE:
-This starter does not yet include a virtual joystick prefab, animation controller,
-combat, enemies, lobby, Relay setup, network authority, or cloud save.
-These are subsequent implementation tasks described in the documentation.
+That's it. No prefab wiring, no scene setup needed.
+
+=== WHAT YOU GET AT RUNTIME ===
+
+- Snowy village: ground, snow banks, magic tree with warm light,
+  3 houses with glowing windows, 2 street lamps.
+- Placeholder player (capsule + santa hat) with:
+  movement, third-person orbit camera, snowball combat (tap / charged),
+  frost nova ability, health + respawn lives.
+- 4 enemy types: Flocon, Garde-glacon, Lutin (ranged), Garde-givre (boss
+  with telegraphed AoE).
+- Mission 1 "Le sapin s'éteint": collect 3 crystals, survive 3 waves,
+  defeat the boss. Rewards: stars + coins + first decoration, saved to disk.
+- UI: main menu, pause (Esc), results, HUD, virtual touch controls.
+
+=== CONTROLS ===
+
+Desktop : WASD/ZQSD move, right-mouse-drag camera, left-click/K attack
+          (hold = charged shot), L = frost nova, Esc = pause.
+Mobile  : left virtual joystick, swipe right = camera, buttons
+          Attaque / Esquive / Nova / Action.
+
+=== OPTIONAL MANUAL SETUP (for later customization) ===
+
+The runtime prototype replaces the manual scene wiring described in older
+versions of this file. When you start replacing placeholders with final art:
+1. Create prefabs under Assets/_ChristmasCouple/Prefabs/ (Players, Enemies,
+   Projectiles, Interactables, UI).
+2. Build real scenes (Boot, MainMenu, Lobby, ChristmasVillage) as listed
+   in Documentation/TDD.md.
+3. Replace PrototypeSceneBuilder calls with scene content.
+4. ScriptableObject assets: right-click > Create > ChristmasCouple
+   (Character / Enemy / Ability / Mission definitions).
+
+=== NOTES ===
+
+- This starter now includes gameplay for the M0/M1 milestones.
+- Multiplayer (M3), animations, audio and final art are NOT included yet:
+  see Documentation/DEV_STATUS.md for the current status and next steps.
+- Scripts live in Assets/_ChristmasCouple/Scripts/ (Core, Player, Camera,
+  Combat, Enemies, Missions, Definitions, Progression, Save, UI).
