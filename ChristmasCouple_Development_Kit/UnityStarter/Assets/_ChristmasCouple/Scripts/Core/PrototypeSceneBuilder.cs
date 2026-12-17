@@ -41,6 +41,19 @@ namespace ChristmasCouple.Core
             return context;
         }
 
+        private static void CleanupTemplateObjects()
+        {
+            // Évite les doublons (caméra en double, Camera.main ambigu, lumières multiples).
+            foreach (Camera cam in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None))
+                Object.Destroy(cam.gameObject);
+
+            foreach (Light light in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+            {
+                if (light.type == LightType.Directional)
+                    Object.Destroy(light.gameObject);
+            }
+        }
+
         private static void BuildGround()
         {
             GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
