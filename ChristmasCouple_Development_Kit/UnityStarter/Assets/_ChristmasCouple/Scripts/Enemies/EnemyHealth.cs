@@ -1,0 +1,85 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using ChristmasCouple.Combat;
+
+namespace ChristmasCouple.Enemies
+{
+    /// <summary>
+    /// Santé des ennemis. Registre statique pour le comptage de vagues
+    /// et le nettoyage de mission (ennemis poolés plus tard — voir DEV_STATUS).
+    /// </summary>
+    public sealed class EnemyHealth : MonoBehaviour, IDamageable
+    {
+        public static readonly List<EnemyHealth> Active = new List<EnemyHealth>();
+
+        [SerializeField, Min(1f)] private float maxHealth = 30f;
+
+        private float health;
+        private bool dead;
+
+        public Faction Team => Faction.Enemy;
+        public bool IsAlive => health > 0f && !dead;
+        public float Health01 => maxHealth > 0f ? Mathf.Clamp01(health / maxHealth) : 0f;
+
+        public event Action<EnemyHealth> Died;
+
+        private void OnEnable()
+        {
+            Active.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            Active.Remove(this);
+        }
+
+        public void Configure(float maxHp)
+        {
+            maxHealth = maxHp;
+            health = maxHp;
+            dead = false;
+        }
+
+        public void TakeDamage(in DamageInfo damage)
+        {
+            if (!IsAlive || damage.Source != Faction.Player)
+                return;
+
+            health = Mathf.Max(0f, health - damage.Amount);
+
+            if (health <= 0f)
+                StartCoroutine(DeathRoutine());
+        }
+
+        private IEnumerator DeathRoutine()
+        {
+            dead = true;
+            Died?.Invoke(this);
+
+            // Petite chute d'échelle avant suppression.
+            float t = 0f;
+            Vector3 startScale = transform.localScale;
+            while (t < 0.35f)
+            {
+                t += Time.deltaTime;
+                transform.localScale = Vector3.Lerp(startScale, startScale * 0.1f, t / 0.35f);
+                yield return null;
+            }
+
+            Destroy(gameObject);
+        }
+
+        public static void ClearAll()
+        {
+            for (int i = Active.Count - 1; i >= 0; i--)
+            {
+                if (Active[i] != null)
+                    Destroy(Active[i].gameObject);
+            }
+
+            Active.Clear();
+        }
+    }
+}

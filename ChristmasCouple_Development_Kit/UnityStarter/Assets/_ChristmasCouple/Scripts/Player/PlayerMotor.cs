@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace ChristmasCouple.Player
 {
@@ -15,12 +14,15 @@ namespace ChristmasCouple.Player
         [SerializeField] private Transform cameraTransform;
 
         private CharacterController controller;
-        private Vector2 virtualInput;
+        private PlayerInputRouter input;
         private float verticalVelocity;
+
+        public bool IsMoving { get; private set; }
 
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
+            input = GetComponent<PlayerInputRouter>();
 
             if (cameraTransform == null && Camera.main != null)
                 cameraTransform = Camera.main.transform;
@@ -28,30 +30,26 @@ namespace ChristmasCouple.Player
 
         private void Update()
         {
-            Vector2 input = ReadInput();
+            Vector2 read = input != null ? input.Move : Vector2.zero;
 
-            Vector3 forward = cameraTransform != null
-                ? cameraTransform.forward
-                : Vector3.forward;
-
-            Vector3 right = cameraTransform != null
-                ? cameraTransform.right
-                : Vector3.right;
+            Vector3 forward = cameraTransform != null ? cameraTransform.forward : Vector3.forward;
+            Vector3 right = cameraTransform != null ? cameraTransform.right : Vector3.right;
 
             forward.y = 0f;
             right.y = 0f;
             forward.Normalize();
             right.Normalize();
 
-            Vector3 direction = forward * input.y + right * input.x;
+            Vector3 direction = forward * read.y + right * read.x;
             direction = Vector3.ClampMagnitude(direction, 1f);
+            IsMoving = direction.sqrMagnitude > 0.001f;
 
-            if (direction.sqrMagnitude > 0.001f)
+            if (IsMoving)
             {
-                Quaternion target = Quaternion.LookRotation(direction);
+                Quaternion targetRotation = Quaternion.LookRotation(direction);
                 transform.rotation = Quaternion.Slerp(
                     transform.rotation,
-                    target,
+                    targetRotation,
                     rotationSpeed * Time.deltaTime);
             }
 
@@ -60,41 +58,21 @@ namespace ChristmasCouple.Player
 
             verticalVelocity += gravity * Time.deltaTime;
 
-            Vector3 velocity =
-                direction * moveSpeed + Vector3.up * verticalVelocity;
-
+            Vector3 velocity = direction * moveSpeed + Vector3.up * verticalVelocity;
             controller.Move(velocity * Time.deltaTime);
         }
 
-        private Vector2 ReadInput()
+        public void Teleport(Vector3 position)
         {
-            Vector2 result = virtualInput;
-
-            if (Keyboard.current != null)
-            {
-                Vector2 keyboard = Vector2.zero;
-
-                if (Keyboard.current.wKey.isPressed) keyboard.y += 1f;
-                if (Keyboard.current.sKey.isPressed) keyboard.y -= 1f;
-                if (Keyboard.current.dKey.isPressed) keyboard.x += 1f;
-                if (Keyboard.current.aKey.isPressed) keyboard.x -= 1f;
-
-                if (keyboard.sqrMagnitude > 0f)
-                    result = keyboard.normalized;
-            }
-
-            return Vector2.ClampMagnitude(result, 1f);
+            controller.enabled = false;
+            transform.position = position;
+            controller.enabled = true;
+            verticalVelocity = 0f;
         }
 
-        // Connect this method to a virtual joystick callback.
-        public void SetMoveInput(Vector2 input)
+        public void SetCameraTransform(Transform camera)
         {
-            virtualInput = Vector2.ClampMagnitude(input, 1f);
-        }
-
-        public void StopMovement()
-        {
-            virtualInput = Vector2.zero;
+            cameraTransform = camera;
         }
     }
 }

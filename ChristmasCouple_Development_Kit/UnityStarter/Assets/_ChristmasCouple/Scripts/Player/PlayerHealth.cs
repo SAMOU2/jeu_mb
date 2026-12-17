@@ -1,0 +1,97 @@
+using System;
+using System.Collections;
+using UnityEngine;
+using ChristmasCouple.Combat;
+using ChristmasCouple.Core;
+
+namespace ChristmasCouple.Player
+{
+    /// <summary>
+    /// Santé du joueur. Pas de dégâts entre joueurs : seuls les ennemis blessent.
+    /// Réapparition après un délai tant qu'il reste des vies (GDD : accessibilité).
+    /// </summary>
+    public sealed class PlayerHealth : MonoBehaviour, IDamageable
+    {
+        public static PlayerHealth Instance { get; private set; }
+
+        [SerializeField, Min(1f)] private float maxHealth = 100f;
+        [SerializeField, Min(0f)] private float respawnDelay = 4f;
+
+        private float health;
+        private Vector3 spawnPosition;
+        private bool respawning;
+
+        public Faction Team => Faction.Player;
+        public bool IsAlive => health > 0f;
+        public float Health01 => maxHealth > 0f ? Mathf.Clamp01(health / maxHealth) : 0f;
+        public float CurrentHealth => health;
+        public float MaxHealth => maxHealth;
+
+        public event Action<float> HealthChanged;
+
+        private void Awake()
+        {
+            Instance = this;
+            health = maxHealth;
+            spawnPosition = transform.position;
+        }
+
+        public void TakeDamage(in DamageInfo damage)
+        {
+            if (!IsAlive || respawning || damage.Source != Faction.Enemy)
+                return;
+
+            health = Mathf.Max(0f, health - damage.Amount);
+            HealthChanged?.Invoke(Health01);
+
+            if (health <= 0f)
+                StartCoroutine(DeathRoutine());
+        }
+
+        public void Heal(float amount)
+        {
+            if (!IsAlive)
+                return;
+
+            health = Mathf.Min(maxHealth, health + amount);
+            HealthChanged?.Invoke(Health01);
+        }
+
+        public void ResetToSpawn()
+        {
+            StopAllCoroutines();
+            respawning = false;
+            health = maxHealth;
+            HealthChanged?.Invoke(Health01);
+
+            PlayerMotor motor = GetComponent<PlayerMotor>();
+            if (motor != null)
+                motor.Teleport(spawnPosition);
+        }
+
+        private IEnumerator DeathRoutine()
+        {
+            respawning = true;
+
+            GameManager manager = GameManager.Instance;
+            if (manager != null)
+                manager.RegisterDeath();
+
+            if (manager != null && manager.LivesLeft <= 0)
+            {
+                manager.Defeat();
+                yield break;
+            }
+
+            yield return new WaitForSeconds(respawnDelay);
+
+            respawning = false;
+            health = maxHealth;
+            HealthChanged?.Invoke(Health01);
+
+            PlayerMotor motor = GetComponent<PlayerMotor>();
+            if (motor != null)
+                motor.Teleport(spawnPosition);
+        }
+    }
+}
