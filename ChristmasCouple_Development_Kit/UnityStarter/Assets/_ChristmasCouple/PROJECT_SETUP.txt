@@ -1,0 +1,17 @@
+UNITY STARTER SETUP
+
+1. Create a Unity 6 LTS project using the Universal 3D template.
+2. Install Input System and Cinemachine from Package Manager.
+3. Copy Assets/_ChristmasCouple into your Unity project's Assets folder.
+4. In Project Settings > Player > Active Input Handling, choose Input System Package (New) or Both.
+5. Create a Boot scene and add an empty GameObject with GameBootstrap.
+6. Create a ground Plane and a Capsule player.
+7. Add CharacterController and PlayerMotor to the Capsule.
+8. Assign the Main Camera transform to PlayerMotor.cameraTransform.
+9. Add ThirdPersonCamera to Main Camera and assign the player as target.
+10. Press Play and test WASD.
+
+NOTE:
+This starter does not yet include a virtual joystick prefab, animation controller,
+combat, enemies, lobby, Relay setup, network authority, or cloud save.
+These are subsequent implementation tasks described in the documentation.

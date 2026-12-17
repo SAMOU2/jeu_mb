@@ -1,0 +1,21 @@
+ID,Priorité,Module,Tâche,Définition de terminé
+CC-001,P0,Project,Créer projet Unity 6 URP,Projet ouvre sans erreur
+CC-002,P0,Android,Configurer Android Build Support,Build APK test réussi
+CC-003,P0,Core,Créer Boot et chargement de scène,Flux Boot vers Menu fonctionne
+CC-004,P0,Player,Déplacement CharacterController,Déplacement clavier et tactile testé
+CC-005,P0,Camera,Caméra troisième personne,Suivi stable sans clipping majeur
+CC-006,P0,Combat,Lancer projectile,Impact et cooldown fonctionnels
+CC-007,P0,Enemies,Premier ennemi,IA et santé fonctionnelles
+CC-008,P0,Mission,Objectif et vague,Une mission terminable
+CC-009,P0,Multiplayer,Session privée 2 joueurs,Deux appareils rejoignent la même session
+CC-010,P0,Multiplayer,Synchronisation gameplay,Position et états essentiels cohérents
+CC-011,P1,Progression,Récompenses,Attribution unique après mission
+CC-012,P1,Save,Sauvegarde locale/cloud,Progression restaurée
+CC-013,P1,UI,Lobby et HUD,UI lisible sur plusieurs ratios
+CC-014,P1,Art,Personnages finaux,Modèles riggés et animés
+CC-015,P1,Audio,Musique et SFX,Volumes réglables
+CC-016,P1,QA,Tests réseau,Déconnexions et latence testées
+CC-017,P1,QA,Optimisation mobile,Performance mesurée sur appareils réels
+CC-018,P2,Content,Monde 2,Contenu complet validé
+CC-019,P2,Content,Monde 3,Contenu complet validé
+CC-020,P2,Release,Préparer Google Play,Checklist publication complétée
