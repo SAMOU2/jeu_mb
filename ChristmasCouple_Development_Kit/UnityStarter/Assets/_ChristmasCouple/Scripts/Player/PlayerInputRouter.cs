@@ -4,6 +4,8 @@ using UnityEngine.InputSystem.Controls;
 using ChristmasCouple.Core;
 using ChristmasCouple.UI;
 
+#pragma warning disable UAL0010, UAL0013 // Gestion manuelle du lifecycle statique.
+
 namespace ChristmasCouple.Player
 {
     /// <summary>

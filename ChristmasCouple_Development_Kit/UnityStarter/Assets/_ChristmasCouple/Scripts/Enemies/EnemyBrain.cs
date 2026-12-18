@@ -4,6 +4,8 @@ using ChristmasCouple.Combat;
 using ChristmasCouple.Core;
 using ChristmasCouple.Player;
 
+#pragma warning disable UAL0010, UAL0013 // Gestion manuelle du lifecycle statique.
+
 namespace ChristmasCouple.Enemies
 {
     public enum EnemyKind

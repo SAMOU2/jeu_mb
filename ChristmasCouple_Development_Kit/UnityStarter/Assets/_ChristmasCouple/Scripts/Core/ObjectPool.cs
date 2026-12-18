@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+#pragma warning disable UAL0010, UAL0013 // Gestion manuelle du lifecycle statique.
+
 namespace ChristmasCouple.Core
 {
     /// <summary>Pooling générique (TDD §8 : projectiles, effets, ennemis).</summary>

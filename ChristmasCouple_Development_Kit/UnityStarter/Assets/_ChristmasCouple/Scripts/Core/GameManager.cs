@@ -1,6 +1,8 @@
 using System;
 using UnityEngine;
 
+#pragma warning disable UAL0010, UAL0013 // Gestion manuelle du lifecycle statique.
+
 namespace ChristmasCouple.Core
 {
     public enum GameState
