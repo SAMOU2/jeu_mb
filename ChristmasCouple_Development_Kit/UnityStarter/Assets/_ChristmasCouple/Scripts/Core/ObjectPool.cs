@@ -8,8 +8,8 @@ namespace ChristmasCouple.Core
     {
         public static ObjectPool Instance { get; private set; }
 
-        private readonly Dictionary<int, Stack<GameObject>> pools = new Dictionary<int, Stack<GameObject>>();
-        private readonly Dictionary<int, Transform> roots = new Dictionary<int, Transform>();
+        private readonly Dictionary<GameObject, Stack<GameObject>> pools = new Dictionary<GameObject, Stack<GameObject>>();
+        private readonly Dictionary<GameObject, Transform> roots = new Dictionary<GameObject, Transform>();
 
         private void Awake()
         {
@@ -65,11 +65,10 @@ namespace ChristmasCouple.Core
 
         private Stack<GameObject> StackOf(GameObject prefab)
         {
-            int key = prefab.GetInstanceID();
-            if (!pools.TryGetValue(key, out Stack<GameObject> stack))
+            if (!pools.TryGetValue(prefab, out Stack<GameObject> stack))
             {
                 stack = new Stack<GameObject>();
-                pools[key] = stack;
+                pools[prefab] = stack;
             }
 
             return stack;
@@ -77,12 +76,11 @@ namespace ChristmasCouple.Core
 
         private Transform RootOf(GameObject prefab)
         {
-            int key = prefab.GetInstanceID();
-            if (!roots.TryGetValue(key, out Transform root) || root == null)
+            if (!roots.TryGetValue(prefab, out Transform root) || root == null)
             {
                 GameObject rootGo = new GameObject("Pool_" + prefab.name);
                 root = rootGo.transform;
-                roots[key] = root;
+                roots[prefab] = root;
             }
 
             return root;
