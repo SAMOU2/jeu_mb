@@ -1,5 +1,7 @@
 using UnityEngine;
 
+#pragma warning disable UAL0010, UAL0013 // Gestion manuelle du lifecycle statique.
+
 namespace ChristmasCouple.Core
 {
     /// <summary>
@@ -7,7 +9,7 @@ namespace ChristmasCouple.Core
     /// </summary>
     public class SkySystem : MonoBehaviour
     {
-        private Transform auroraRoot;
+        private static Transform auroraRoot;
 
         private void Update()
         {
@@ -88,8 +90,8 @@ namespace ChristmasCouple.Core
                 ribbon.transform.localRotation = Quaternion.Euler(78f, i * 40f, 0f);
                 ribbon.transform.localScale = new Vector3(64f, 13f, 1f);
 
-                Shader shader = Shader.Find("Sprites/Default");
-                Material material = shader != null ? new Material(shader) : new Material(Shader.Find("Unlit/Color"));
+                Shader auroraShader = Shader.Find("Sprites/Default");
+                Material material = auroraShader != null ? new Material(auroraShader) : new Material(Shader.Find("Unlit/Color"));
                 material.color = auroraColors[i];
                 ribbon.GetComponent<Renderer>().sharedMaterial = material;
 

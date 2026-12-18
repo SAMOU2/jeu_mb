@@ -71,7 +71,7 @@ namespace ChristmasCouple.Enemies
                 ChristmasCouple.Core.AudioService.Instance.Play("death", 0.7f);
 
             ChristmasCouple.Core.ImpactFX.Burst(transform.position + Vector3.up, ChristmasCouple.Core.MaterialFactory.WarmGold, 16, 0.18f);
-            ChristmasCouple.Core.CoinPickup.Drop(transform.position, Random.Range(1, 4));
+            ChristmasCouple.Core.CoinPickup.Drop(transform.position, UnityEngine.Random.Range(1, 4));
 
             if (maxHealth >= 200f)
             {
