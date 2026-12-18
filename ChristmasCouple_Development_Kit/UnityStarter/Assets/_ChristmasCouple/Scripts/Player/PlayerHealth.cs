@@ -22,6 +22,7 @@ namespace ChristmasCouple.Player
         private float health;
         private Vector3 spawnPosition;
         private bool respawning;
+        private float lastHurtAt = -9f;
 
         public Faction Team => Faction.Player;
         public bool IsAlive => health > 0f;
@@ -31,6 +32,9 @@ namespace ChristmasCouple.Player
 
         /// <summary>Invulnérabilité temporaire (esquive).</summary>
         public bool Invulnerable { get; set; }
+
+        /// <summary>Horodatage du dernier dégât (vignette HUD).</summary>
+        public float LastHurtAt => lastHurtAt;
 
         public event Action<float> HealthChanged;
 
@@ -47,6 +51,7 @@ namespace ChristmasCouple.Player
                 return;
 
             health = Mathf.Max(0f, health - damage.Amount);
+            lastHurtAt = Time.time;
             HealthChanged?.Invoke(Health01);
 
             if (AudioService.Instance != null)
@@ -61,6 +66,14 @@ namespace ChristmasCouple.Player
 
             if (health <= 0f)
                 StartCoroutine(DeathRoutine());
+        }
+
+        /// <summary>Augmente la vie maximale (perk « Vitalité ») et soigne d'autant.</summary>
+        public void AddMaxHealth(float amount)
+        {
+            maxHealth += amount;
+            health = Mathf.Min(maxHealth, health + amount);
+            HealthChanged?.Invoke(Health01);
         }
 
         public void Heal(float amount)

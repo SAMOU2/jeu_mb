@@ -44,6 +44,7 @@ namespace ChristmasCouple.Core
             BuildTree();
             BuildHouses();
             BuildLamps();
+            BuildSnowmen();
             SnowSystem.Create(Vector3.zero);
             BuildSpawnPoints(context);
             BuildProjectileTemplate(context);
@@ -261,6 +262,21 @@ namespace ChristmasCouple.Core
                 MaterialFactory.Create(MaterialFactory.WarmGold, 0.8f, MaterialFactory.WarmGold * 1.5f);
 
             MaterialFactory.CreateLight(bulb, LightType.Point, MaterialFactory.WarmGold, 1.1f, 9f);
+        }
+
+        private static void BuildSnowmen()
+        {
+            Vector3[] positions =
+            {
+                new Vector3(-6.5f, 0f, 4.2f),
+                new Vector3(6.2f, 0f, -3.8f),
+                new Vector3(-4.2f, 0f, -6.4f),
+                new Vector3(8.4f, 0f, 5.6f),
+                new Vector3(1.8f, 0f, 8.2f)
+            };
+
+            foreach (Vector3 position in positions)
+                DestructibleProp.Create(position);
         }
 
         private static void BuildSpawnPoints(PrototypeContext context)

@@ -58,6 +58,19 @@ namespace ChristmasCouple.UI
                 GUI.color = previous;
             }
 
+            // Vignette rouge quand le joueur est touché.
+            PlayerHealth hurtPlayer = PlayerHealth.Instance;
+            if (hurtPlayer != null && Time.time - hurtPlayer.LastHurtAt < 0.55f)
+            {
+                float alpha = Mathf.Clamp01(1f - (Time.time - hurtPlayer.LastHurtAt) / 0.55f) * 0.33f;
+                GUI.color = new Color(0.75f, 0.08f, 0.1f, alpha);
+                GUI.DrawTexture(new Rect(0f, 0f, Screen.width, 14f), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(0f, Screen.height - 14f, Screen.width, 14f), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(0f, 0f, 14f, Screen.height), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(Screen.width - 14f, 0f, 14f, Screen.height), Texture2D.whiteTexture);
+                GUI.color = Color.white;
+            }
+
             // Objectif courant (centre haut).
             MissionDirector mission = MissionDirector.Instance;
             if (mission != null && !string.IsNullOrEmpty(mission.ObjectiveText))

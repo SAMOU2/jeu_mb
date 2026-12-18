@@ -106,7 +106,8 @@ namespace ChristmasCouple.Missions
                     groups = new List<EnemyGroup>
                     {
                         new EnemyGroup { kind = EnemyKind.Flocon, count = 3 },
-                        new EnemyGroup { kind = EnemyKind.GardeGlacon, count = 2 }
+                        new EnemyGroup { kind = EnemyKind.GardeGlacon, count = 2 },
+                        new EnemyGroup { kind = EnemyKind.BonhommeDeNeige, count = 1 }
                     }
                 },
                 new WaveSpec
@@ -117,7 +118,8 @@ namespace ChristmasCouple.Missions
                     {
                         new EnemyGroup { kind = EnemyKind.Flocon, count = 3 },
                         new EnemyGroup { kind = EnemyKind.GardeGlacon, count = 2 },
-                        new EnemyGroup { kind = EnemyKind.Lutin, count = 2 }
+                        new EnemyGroup { kind = EnemyKind.Lutin, count = 2 },
+                        new EnemyGroup { kind = EnemyKind.BonhommeDeNeige, count = 2 }
                     }
                 }
             };
@@ -144,6 +146,7 @@ namespace ChristmasCouple.Missions
             CrystalsCollected = 0;
             TotalWaves = Mission.waves.Count;
             CurrentWave = 0;
+            Perks.Reset();
 
             // Phase 1 — cristaux.
             SetObjective("Phase 1 — Ramassez les 3 cristaux lumineux autour du sapin");
@@ -158,6 +161,10 @@ namespace ChristmasCouple.Missions
                 CurrentWave = i + 1;
                 SetObjective($"Phase 2 — Défendez le sapin : vague {i + 1}/{Mission.waves.Count}");
                 yield return WaveDirector.Instance.RunWave(Mission.waves[i], i + 1);
+
+                // Pause roguelite : choisissez une amélioration avant la suite.
+                if (PerkSystem.Instance != null)
+                    yield return PerkSystem.Instance.ChoosePerk();
             }
 
             // Phase 3 — boss.

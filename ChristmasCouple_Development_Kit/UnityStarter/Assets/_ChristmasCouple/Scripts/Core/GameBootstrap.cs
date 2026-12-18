@@ -60,6 +60,8 @@ namespace ChristmasCouple.Core
             MusicService.Create();
             SkySystem.Create();
             ComboTracker.Create();
+            HitStop.Create();
+            PerkSystem.Create();
             ChristmasCouple.UI.WorldSpaceHUD.Create();
             ChristmasCouple.UI.TutorialHints.Create();
 

@@ -65,13 +65,16 @@ namespace ChristmasCouple.Player
 
         private void Fire(float multiplier)
         {
-            cooldown.Start(fireCooldown);
+            cooldown.Start(fireCooldown / Perks.FireRateMultiplier);
 
             if (AudioService.Instance != null)
                 AudioService.Instance.Play("throw", 0.7f);
 
             if (multiplier > 1f)
+            {
                 ChristmasCouple.CameraSystem.ThirdPersonCamera.Shake(0.14f, 0.18f);
+                ChristmasCouple.CameraSystem.ThirdPersonCamera.KickFOV(6f);
+            }
 
             if (projectilePrefab == null || ObjectPool.Instance == null)
                 return;
@@ -90,7 +93,7 @@ namespace ChristmasCouple.Player
 
             Projectile ball = projectile.GetComponent<Projectile>();
             if (ball != null)
-                ball.Launch(Faction.Player, damage * multiplier, direction, projectileSpeed, 3f, projectilePrefab);
+                ball.Launch(Faction.Player, damage * multiplier * Perks.DamageMultiplier, direction, projectileSpeed, 3f, projectilePrefab);
         }
 
         private EnemyHealth FindAimTarget(Vector3 origin, Vector3 direction)

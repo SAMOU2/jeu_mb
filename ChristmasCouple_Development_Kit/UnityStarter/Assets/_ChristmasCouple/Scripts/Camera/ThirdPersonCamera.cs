@@ -20,9 +20,17 @@ namespace ChristmasCouple.CameraSystem
         private Vector3 velocity;
         private float yaw;
         private float pitch = 22f;
+        private float baseFov;
 
         private static float shakeStrength;
         private static float shakeEndTime;
+        private static float fovKick;
+
+        /// <summary>Élargit brièvement le champ de vision (impacts, esquive).</summary>
+        public static void KickFOV(float amount)
+        {
+            fovKick = Mathf.Max(fovKick, amount);
+        }
 
         /// <summary>Secousse caméra (impacts, nova, boss).</summary>
         public static void Shake(float strength, float duration)
@@ -79,6 +87,18 @@ namespace ChristmasCouple.CameraSystem
                 smoothTime);
 
             transform.LookAt(target.position + Vector3.up * lookHeight);
+
+            // FOV dynamique : ressenti de vitesse et de puissance.
+            Camera cam = GetComponent<Camera>();
+            if (cam != null)
+            {
+                if (baseFov <= 0f)
+                    baseFov = cam.fieldOfView;
+
+                cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, baseFov + fovKick, 8f * Time.deltaTime);
+            }
+
+            fovKick = Mathf.Lerp(fovKick, 0f, 3f * Time.deltaTime);
         }
 
         public void SetTarget(Transform newTarget)

@@ -25,6 +25,9 @@ namespace ChristmasCouple.UI
 
         private void Update()
         {
+            if (PerkSystem.Instance != null && PerkSystem.Instance.Choosing)
+                return;
+
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null)
                 return;

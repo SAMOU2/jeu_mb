@@ -8,7 +8,7 @@ namespace ChristmasCouple.Core
     /// </summary>
     public class CoinPickup : MonoBehaviour
     {
-        private const float MagnetRange = 4.5f;
+        private static float MagnetRange => 4.5f + Perks.MagnetBonus;
         private const float CollectRange = 1.2f;
 
         private int value = 1;

@@ -13,7 +13,8 @@ namespace ChristmasCouple.Enemies
         Flocon,
         GardeGlacon,
         Lutin,
-        BossGardeFivre
+        BossGardeFivre,
+        BonhommeDeNeige
     }
 
     /// <summary>
@@ -53,6 +54,7 @@ namespace ChristmasCouple.Enemies
         private float slowUntil;
         private float verticalVelocity = -2f;
         private bool castingAoe;
+        private bool enraged;
 
         public EnemyKind Kind => kind;
 
@@ -117,6 +119,16 @@ namespace ChristmasCouple.Enemies
                     isBoss = true;
                     health.Configure(380f);
                     break;
+
+                case EnemyKind.BonhommeDeNeige:
+                    moveSpeed = 1.7f;
+                    attackDamage = 14f;
+                    attackRange = 2.2f;
+                    attackCooldown = 2.3f;
+                    ranged = false;
+                    isBoss = false;
+                    health.Configure(140f);
+                    break;
             }
         }
 
@@ -135,6 +147,10 @@ namespace ChristmasCouple.Enemies
 
             if (health == null || !health.IsAlive)
                 return;
+
+            // Phase enragée du boss (50% de vie) : plus rapide, plus fort, tout rouge.
+            if (isBoss && !enraged && health.Health01 <= 0.5f)
+                Enrage();
 
             if (Time.time >= slowUntil)
                 slowMultiplier = 1f;
@@ -287,6 +303,27 @@ namespace ChristmasCouple.Enemies
             castingAoe = false;
         }
 
+        private void Enrage()
+        {
+            enraged = true;
+            moveSpeed *= 1.35f;
+            attackDamage *= 1.4f;
+            attackCooldown *= 0.75f;
+            aoeCooldown *= 0.6f;
+
+            foreach (Renderer renderer in GetComponentsInChildren<Renderer>())
+            {
+                Color tint = Color.Lerp(MaterialFactory.BossPurple, MaterialFactory.ChristmasRed, 0.65f);
+                renderer.sharedMaterial = MaterialFactory.Create(tint, 0.5f, MaterialFactory.ChristmasRed * 0.8f);
+            }
+
+            ImpactFX.Burst(transform.position + Vector3.up, MaterialFactory.ChristmasRed, 24, 0.3f);
+            HitStop.Freeze(0.12f);
+
+            if (AudioService.Instance != null)
+                AudioService.Instance.Play("wave", 1f);
+        }
+
         private void OnDied(EnemyHealth _)
         {
             StopAllCoroutines();
@@ -343,6 +380,10 @@ namespace ChristmasCouple.Enemies
                     scale = 1.6f;
                     color = MaterialFactory.BossPurple;
                     break;
+                case EnemyKind.BonhommeDeNeige:
+                    scale = 1.15f;
+                    color = MaterialFactory.Snow;
+                    break;
                 default:
                     scale = 0.75f;
                     color = MaterialFactory.MagicCyan;
@@ -373,11 +414,46 @@ namespace ChristmasCouple.Enemies
                     MaterialFactory.WarmGold, 0.7f, MaterialFactory.WarmGold);
             }
 
+            // Bonhomme de neige : silhouette à 3 boules + chapeau + nez.
+            if (kind == EnemyKind.BonhommeDeNeige)
+            {
+                visual.SetActive(false);
+
+                CreateSnowball(root.transform, new Vector3(0f, 0.55f, 0f), 1.15f);
+                CreateSnowball(root.transform, new Vector3(0f, 1.5f, 0f), 0.82f);
+                CreateSnowball(root.transform, new Vector3(0f, 2.15f, 0f), 0.58f);
+
+                GameObject hat = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                Object.DestroyImmediate(hat.GetComponent<Collider>());
+                hat.transform.SetParent(root.transform, false);
+                hat.transform.localPosition = new Vector3(0f, 2.62f, 0f);
+                hat.transform.localScale = new Vector3(0.52f, 0.18f, 0.52f);
+                hat.GetComponent<Renderer>().sharedMaterial = MaterialFactory.Create(MaterialFactory.ChristmasRed, 0.4f);
+
+                GameObject nose = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                Object.DestroyImmediate(nose.GetComponent<Collider>());
+                nose.transform.SetParent(root.transform, false);
+                nose.transform.localPosition = new Vector3(0f, 2.12f, 0.36f);
+                nose.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                nose.transform.localScale = new Vector3(0.12f, 0.2f, 0.12f);
+                nose.GetComponent<Renderer>().sharedMaterial = MaterialFactory.Create(MaterialFactory.WarmGold, 0.4f);
+            }
+
             EnemyHealth enemyHealth = root.AddComponent<EnemyHealth>();
             EnemyBrain brain = root.AddComponent<EnemyBrain>();
             brain.Configure(kind);
 
             return root;
+        }
+
+        private static void CreateSnowball(Transform parent, Vector3 localPosition, float diameter)
+        {
+            GameObject sphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            Object.DestroyImmediate(sphere.GetComponent<Collider>());
+            sphere.transform.SetParent(parent, false);
+            sphere.transform.localPosition = localPosition;
+            sphere.transform.localScale = Vector3.one * diameter;
+            sphere.GetComponent<Renderer>().sharedMaterial = MaterialFactory.Create(MaterialFactory.Snow, 0.35f);
         }
     }
 }

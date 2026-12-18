@@ -20,6 +20,7 @@ namespace ChristmasCouple.Enemies
 
         private float health;
         private bool dead;
+        private bool flashing;
 
         public Faction Team => Faction.Enemy;
         public bool IsAlive => health > 0f && !dead;
@@ -52,6 +53,9 @@ namespace ChristmasCouple.Enemies
 
             ChristmasCouple.UI.WorldSpaceHUD.ShowDamage(transform.position + Vector3.up * 1.8f, damage.Amount, damage.Amount >= 30f);
 
+            if (!flashing)
+                StartCoroutine(FlashRoutine());
+
             health = Mathf.Max(0f, health - damage.Amount);
 
             if (health <= 0f)
@@ -70,7 +74,10 @@ namespace ChristmasCouple.Enemies
             ChristmasCouple.Core.CoinPickup.Drop(transform.position, Random.Range(1, 4));
 
             if (maxHealth >= 200f)
+            {
                 ChristmasCouple.Core.CoinPickup.DropValuable(transform.position, 25);
+                ChristmasCouple.Core.HitStop.SlowMotion(1.4f, 0.25f);
+            }
 
             if (ChristmasCouple.Core.ComboTracker.Instance != null)
                 ChristmasCouple.Core.ComboTracker.Instance.RegisterKill();
@@ -86,6 +93,30 @@ namespace ChristmasCouple.Enemies
             }
 
             Destroy(gameObject);
+        }
+
+        private IEnumerator FlashRoutine()
+        {
+            flashing = true;
+
+            Renderer[] renderers = GetComponentsInChildren<Renderer>();
+            Color[] originals = new Color[renderers.Length];
+
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                originals[i] = renderers[i].material.color;
+                renderers[i].material.color = Color.white;
+            }
+
+            yield return new WaitForSeconds(0.06f);
+
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                if (renderers[i] != null)
+                    renderers[i].material.color = originals[i];
+            }
+
+            flashing = false;
         }
 
         public static void ClearAll()

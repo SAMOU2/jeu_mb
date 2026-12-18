@@ -36,7 +36,7 @@ namespace ChristmasCouple.Player
 
         private void Cast()
         {
-            cooldown.Start(cooldownDuration);
+            cooldown.Start(cooldownDuration * Perks.AbilityCooldownMultiplier);
             StartCoroutine(VisualPulse());
 
             if (AudioService.Instance != null)
