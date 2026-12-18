@@ -53,6 +53,11 @@ namespace ChristmasCouple.Combat
                 if (damageable.Team == faction)
                     continue;
 
+                if (AudioService.Instance != null)
+                    AudioService.Instance.Play("hit", 0.8f);
+
+                ImpactFX.Burst(transform.position, MaterialFactory.MagicCyan, 8, 0.12f);
+
                 damageable.TakeDamage(new DamageInfo(damage, faction, transform.position, gameObject));
                 Despawn();
                 return;

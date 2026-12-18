@@ -16,6 +16,30 @@ namespace ChristmasCouple.UI
         private GUIStyle textStyle;
         private GUIStyle barStyle;
         private bool stylesReady;
+        private GUIStyle bannerStyle;
+        private string bannerText = "";
+        private float bannerUntil;
+
+        private void OnEnable()
+        {
+            if (WaveDirector.Instance != null)
+                WaveDirector.Instance.WaveStarted += OnWaveStarted;
+        }
+
+        private void OnDisable()
+        {
+            if (WaveDirector.Instance != null)
+                WaveDirector.Instance.WaveStarted -= OnWaveStarted;
+        }
+
+        private void OnWaveStarted(int index)
+        {
+            bannerText = $"VAGUE {index}";
+            bannerUntil = Time.time + 2.2f;
+
+            if (AudioService.Instance != null)
+                AudioService.Instance.Play("wave", 0.8f);
+        }
 
         private void OnGUI()
         {
@@ -24,6 +48,28 @@ namespace ChristmasCouple.UI
                 return;
 
             EnsureStyles();
+
+            // Bannière de vague.
+            if (Time.time < bannerUntil && !string.IsNullOrEmpty(bannerText))
+            {
+                Color previous = GUI.color;
+                GUI.color = new Color(1f, 0.9f, 0.5f, Mathf.Clamp01((bannerUntil - Time.time) * 1.2f));
+                GUI.Label(new Rect(0f, Screen.height * 0.32f, Screen.width, 60f), bannerText, bannerStyle);
+                GUI.color = previous;
+            }
+
+            // Vignette rouge quand le joueur est touché.
+            PlayerHealth hurtPlayer = PlayerHealth.Instance;
+            if (hurtPlayer != null && Time.time - hurtPlayer.LastHurtAt < 0.55f)
+            {
+                float alpha = Mathf.Clamp01(1f - (Time.time - hurtPlayer.LastHurtAt) / 0.55f) * 0.33f;
+                GUI.color = new Color(0.75f, 0.08f, 0.1f, alpha);
+                GUI.DrawTexture(new Rect(0f, 0f, Screen.width, 14f), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(0f, Screen.height - 14f, Screen.width, 14f), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(0f, 0f, 14f, Screen.height), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(Screen.width - 14f, 0f, 14f, Screen.height), Texture2D.whiteTexture);
+                GUI.color = Color.white;
+            }
 
             // Objectif courant (centre haut).
             MissionDirector mission = MissionDirector.Instance;
@@ -43,6 +89,19 @@ namespace ChristmasCouple.UI
 
                 GUI.backgroundColor = Color.white;
                 GUI.Label(new Rect(16f, 38f, width, 22f), $"Vies restantes : {manager.LivesLeft}", textStyle);
+
+                GUIStyle coinsStyle = new GUIStyle(textStyle);
+                coinsStyle.fontSize = 18;
+                coinsStyle.normal.textColor = new Color(1f, 0.85f, 0.35f);
+                GUI.Label(new Rect(16f, 62f, width, 22f), $"Flocons : {ChristmasCouple.Save.SaveRepository.Progression.coins}", coinsStyle);
+
+                if (ChristmasCouple.Core.ComboTracker.Instance != null && ChristmasCouple.Core.ComboTracker.Instance.Multiplier > 1)
+                {
+                    GUIStyle comboStyle = new GUIStyle(coinsStyle);
+                    comboStyle.fontSize = 22;
+                    comboStyle.normal.textColor = new Color(1f, 0.6f, 0.25f);
+                    GUI.Label(new Rect(16f, 86f, width, 26f), $"COMBO ×{ChristmasCouple.Core.ComboTracker.Instance.Multiplier}", comboStyle);
+                }
             }
 
             // Infos mission (haut droite).
@@ -110,6 +169,14 @@ namespace ChristmasCouple.UI
 
             barStyle = new GUIStyle(GUI.skin.box);
             barStyle.normal.background = Texture2D.whiteTexture;
+
+            bannerStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 46,
+                alignment = TextAnchor.MiddleCenter,
+                fontStyle = FontStyle.Bold
+            };
+            bannerStyle.normal.textColor = Color.white;
 
             stylesReady = true;
         }

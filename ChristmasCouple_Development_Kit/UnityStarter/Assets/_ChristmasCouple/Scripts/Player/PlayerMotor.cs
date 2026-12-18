@@ -58,7 +58,7 @@ namespace ChristmasCouple.Player
 
             verticalVelocity += gravity * Time.deltaTime;
 
-            Vector3 velocity = direction * moveSpeed + Vector3.up * verticalVelocity;
+            Vector3 velocity = direction * moveSpeed * ChristmasCouple.Core.Perks.SpeedMultiplier + Vector3.up * verticalVelocity;
             controller.Move(velocity * Time.deltaTime);
         }
 

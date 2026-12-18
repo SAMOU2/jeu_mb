@@ -20,6 +20,26 @@ namespace ChristmasCouple.CameraSystem
         private Vector3 velocity;
         private float yaw;
         private float pitch = 22f;
+        private float baseFov;
+
+        private static float shakeStrength;
+        private static float shakeEndTime;
+        private static float fovKick;
+
+        /// <summary>Élargit brièvement le champ de vision (impacts, esquive).</summary>
+        public static void KickFOV(float amount)
+        {
+            fovKick = Mathf.Max(fovKick, amount);
+        }
+
+        /// <summary>Secousse caméra (impacts, nova, boss).</summary>
+        public static void Shake(float strength, float duration)
+        {
+            if (strength > shakeStrength)
+                shakeStrength = strength;
+
+            shakeEndTime = Mathf.Max(shakeEndTime, Time.time + duration);
+        }
 
         private void LateUpdate()
         {
@@ -43,12 +63,22 @@ namespace ChristmasCouple.CameraSystem
             if (PlayerInputRouter.Instance != null)
             {
                 Vector2 look = PlayerInputRouter.Instance.LookDelta;
-                yaw += look.x * lookSensitivity * 0.08f;
-                pitch = Mathf.Clamp(pitch - look.y * lookSensitivity * 0.08f, minPitch, maxPitch);
+                yaw += look.x * lookSensitivity * 0.08f * ChristmasCouple.Core.GameSettings.MouseSensitivity;
+                pitch = Mathf.Clamp(pitch - look.y * lookSensitivity * 0.08f * ChristmasCouple.Core.GameSettings.MouseSensitivity, minPitch, maxPitch);
             }
 
             Quaternion orbit = Quaternion.Euler(pitch, yaw, 0f);
             Vector3 desiredPosition = target.position + orbit * offset;
+
+            if (Time.time < shakeEndTime && shakeStrength > 0f)
+            {
+                float falloff = Mathf.Clamp01((shakeEndTime - Time.time) * 4f);
+                desiredPosition += Random.insideUnitSphere * (shakeStrength * falloff);
+            }
+            else
+            {
+                shakeStrength = 0f;
+            }
 
             transform.position = Vector3.SmoothDamp(
                 transform.position,
@@ -57,6 +87,18 @@ namespace ChristmasCouple.CameraSystem
                 smoothTime);
 
             transform.LookAt(target.position + Vector3.up * lookHeight);
+
+            // FOV dynamique : ressenti de vitesse et de puissance.
+            Camera cam = GetComponent<Camera>();
+            if (cam != null)
+            {
+                if (baseFov <= 0f)
+                    baseFov = cam.fieldOfView;
+
+                cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, baseFov + fovKick, 8f * Time.deltaTime);
+            }
+
+            fovKick = Mathf.Lerp(fovKick, 0f, 3f * Time.deltaTime);
         }
 
         public void SetTarget(Transform newTarget)

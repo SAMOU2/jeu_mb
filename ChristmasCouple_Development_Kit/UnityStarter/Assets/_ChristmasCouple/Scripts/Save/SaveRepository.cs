@@ -14,6 +14,7 @@ namespace ChristmasCouple.Save
         public string playerName = "Joueur";
         public bool leftHanded;
         public float cameraSensitivity = 1f;
+        public float volume = 0.8f;
     }
 
     /// <summary>Progression (TDD §5 Save : ProgressionData).</summary>
@@ -71,6 +72,9 @@ namespace ChristmasCouple.Save
         {
             EnsureLoaded();
 
+            data.profile.cameraSensitivity = ChristmasCouple.Core.GameSettings.MouseSensitivity;
+            data.profile.volume = ChristmasCouple.Core.GameSettings.Volume;
+
             try
             {
                 File.WriteAllText(FilePath, JsonUtility.ToJson(data, true));
@@ -101,6 +105,9 @@ namespace ChristmasCouple.Save
             if (data.progression == null) data.progression = new ProgressionData();
             if (data.progression.unlockedDecorations == null)
                 data.progression.unlockedDecorations = new List<string>();
+
+            ChristmasCouple.Core.GameSettings.MouseSensitivity = data.profile.cameraSensitivity;
+            ChristmasCouple.Core.GameSettings.Volume = data.profile.volume;
         }
     }
 }

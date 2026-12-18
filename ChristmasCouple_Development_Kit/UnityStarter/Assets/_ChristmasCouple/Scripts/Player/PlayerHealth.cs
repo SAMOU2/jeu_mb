@@ -22,12 +22,19 @@ namespace ChristmasCouple.Player
         private float health;
         private Vector3 spawnPosition;
         private bool respawning;
+        private float lastHurtAt = -9f;
 
         public Faction Team => Faction.Player;
         public bool IsAlive => health > 0f;
         public float Health01 => maxHealth > 0f ? Mathf.Clamp01(health / maxHealth) : 0f;
         public float CurrentHealth => health;
         public float MaxHealth => maxHealth;
+
+        /// <summary>Invulnérabilité temporaire (esquive).</summary>
+        public bool Invulnerable { get; set; }
+
+        /// <summary>Horodatage du dernier dégât (vignette HUD).</summary>
+        public float LastHurtAt => lastHurtAt;
 
         public event Action<float> HealthChanged;
 
@@ -40,14 +47,33 @@ namespace ChristmasCouple.Player
 
         public void TakeDamage(in DamageInfo damage)
         {
-            if (!IsAlive || respawning || damage.Source != Faction.Enemy)
+            if (!IsAlive || respawning || Invulnerable || damage.Source != Faction.Enemy)
                 return;
 
             health = Mathf.Max(0f, health - damage.Amount);
+            lastHurtAt = Time.time;
             HealthChanged?.Invoke(Health01);
+
+            if (AudioService.Instance != null)
+                AudioService.Instance.Play("hurt", 0.9f);
+
+            ChristmasCouple.UI.WorldSpaceHUD.ShowDamage(transform.position + Vector3.up * 2f, damage.Amount, false);
+            ImpactFX.Burst(transform.position + Vector3.up, new Color(1f, 0.35f, 0.3f), 10, 0.14f);
+
+            PlayerAnimator animator = GetComponent<PlayerAnimator>();
+            if (animator != null)
+                animator.PlayHit();
 
             if (health <= 0f)
                 StartCoroutine(DeathRoutine());
+        }
+
+        /// <summary>Augmente la vie maximale (perk « Vitalité ») et soigne d'autant.</summary>
+        public void AddMaxHealth(float amount)
+        {
+            maxHealth += amount;
+            health = Mathf.Min(maxHealth, health + amount);
+            HealthChanged?.Invoke(Health01);
         }
 
         public void Heal(float amount)

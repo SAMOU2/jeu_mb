@@ -97,3 +97,16 @@ Mis à jour après la session de développement « lancement » (jalon **M0 + M1
 - Les ennemis ne sont pas encore poolés (seuls les projectiles le sont).
 - Pas de réseau, pas d'animations, pas d'audio encore.
 - L'esquive et le mode gaucher ne sont pas encore câblés.
+
+
+## 🎮 M2 (session 2) — implémenté
+
+- **Esquive** (`PlayerDodge`) : dash avec invulnérabilité brève (Espace / bouton Esquive).
+- **Animations procédurales** (`PlayerAnimator`) : bob de marche, inclinaison, coup d'attaque, respiration, punch d'impact.
+- **Neige qui tombe** (`SnowSystem`) : particules procédurales.
+- **Sons procéduraux** (`AudioService`) : tir, impact, dégâts, cristaux, nova, morts, vagues, UI + vent d'hiver en boucle.
+- **Feedbacks** : trail sur les boules de neige, secousse caméra (tir chargé, nova), sons d'impact.
+- **Progression visible** : guirlande lumineuse sur le sapin après le déblocage « guirlande_1 ».
+- **Bannières de vague** dans le HUD (« VAGUE 2 »).
+
+Reste au programme M2 : animations squelettiques finales, VFX supplémentaires, esquive animée, audio/musique finaux, migration HUD vers TextMeshPro.
