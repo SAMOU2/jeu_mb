@@ -99,7 +99,7 @@ namespace ChristmasCouple.UI
 
         private void DrawPause()
         {
-            Rect panel = CenteredPanel(360f, 260f);
+            Rect panel = CenteredPanel(360f, 400f);
             DrawPanel(panel);
 
             GUILayout.BeginArea(new Rect(panel.x + 30f, panel.y + 24f, panel.width - 60f, panel.height - 48f));
@@ -108,7 +108,10 @@ namespace ChristmasCouple.UI
             GUILayout.Space(18f);
 
             if (GUILayout.Button("Reprendre", buttonStyle, GUILayout.Height(48f)))
+            {
+                ChristmasCouple.Save.SaveRepository.Save();
                 GameManager.Instance.Resume();
+            }
 
             GUILayout.Space(8f);
 
@@ -117,6 +120,18 @@ namespace ChristmasCouple.UI
                 if (bootstrap != null)
                     bootstrap.StartMission();
             }
+
+            GUILayout.Space(10f);
+
+            GUILayout.Label($"Sensibilité souris : {ChristmasCouple.Core.GameSettings.MouseSensitivity:0.0}", subtitleStyle);
+            ChristmasCouple.Core.GameSettings.MouseSensitivity =
+                GUILayout.HorizontalSlider(ChristmasCouple.Core.GameSettings.MouseSensitivity, 0.2f, 3f, GUILayout.Height(22f));
+
+            GUILayout.Space(6f);
+
+            GUILayout.Label($"Volume : {ChristmasCouple.Core.GameSettings.Volume * 100f:0} %", subtitleStyle);
+            ChristmasCouple.Core.GameSettings.Volume =
+                GUILayout.HorizontalSlider(ChristmasCouple.Core.GameSettings.Volume, 0f, 1f, GUILayout.Height(22f));
 
             GUILayout.Space(8f);
 

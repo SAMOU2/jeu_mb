@@ -76,6 +76,19 @@ namespace ChristmasCouple.UI
 
                 GUI.backgroundColor = Color.white;
                 GUI.Label(new Rect(16f, 38f, width, 22f), $"Vies restantes : {manager.LivesLeft}", textStyle);
+
+                GUIStyle coinsStyle = new GUIStyle(textStyle);
+                coinsStyle.fontSize = 18;
+                coinsStyle.normal.textColor = new Color(1f, 0.85f, 0.35f);
+                GUI.Label(new Rect(16f, 62f, width, 22f), $"Flocons : {ChristmasCouple.Save.SaveRepository.Progression.coins}", coinsStyle);
+
+                if (ChristmasCouple.Core.ComboTracker.Instance != null && ChristmasCouple.Core.ComboTracker.Instance.Multiplier > 1)
+                {
+                    GUIStyle comboStyle = new GUIStyle(coinsStyle);
+                    comboStyle.fontSize = 22;
+                    comboStyle.normal.textColor = new Color(1f, 0.6f, 0.25f);
+                    GUI.Label(new Rect(16f, 86f, width, 26f), $"COMBO ×{ChristmasCouple.Core.ComboTracker.Instance.Multiplier}", comboStyle);
+                }
             }
 
             // Infos mission (haut droite).

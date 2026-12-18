@@ -55,8 +55,8 @@ namespace ChristmasCouple.CameraSystem
             if (PlayerInputRouter.Instance != null)
             {
                 Vector2 look = PlayerInputRouter.Instance.LookDelta;
-                yaw += look.x * lookSensitivity * 0.08f;
-                pitch = Mathf.Clamp(pitch - look.y * lookSensitivity * 0.08f, minPitch, maxPitch);
+                yaw += look.x * lookSensitivity * 0.08f * ChristmasCouple.Core.GameSettings.MouseSensitivity;
+                pitch = Mathf.Clamp(pitch - look.y * lookSensitivity * 0.08f * ChristmasCouple.Core.GameSettings.MouseSensitivity, minPitch, maxPitch);
             }
 
             Quaternion orbit = Quaternion.Euler(pitch, yaw, 0f);

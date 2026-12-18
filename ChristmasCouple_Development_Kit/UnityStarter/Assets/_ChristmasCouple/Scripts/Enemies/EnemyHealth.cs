@@ -24,6 +24,7 @@ namespace ChristmasCouple.Enemies
         public Faction Team => Faction.Enemy;
         public bool IsAlive => health > 0f && !dead;
         public float Health01 => maxHealth > 0f ? Mathf.Clamp01(health / maxHealth) : 0f;
+        public float MaxHealth => maxHealth;
 
         public event Action<EnemyHealth> Died;
 
@@ -49,6 +50,8 @@ namespace ChristmasCouple.Enemies
             if (!IsAlive || damage.Source != Faction.Player)
                 return;
 
+            ChristmasCouple.UI.WorldSpaceHUD.ShowDamage(transform.position + Vector3.up * 1.8f, damage.Amount, damage.Amount >= 30f);
+
             health = Mathf.Max(0f, health - damage.Amount);
 
             if (health <= 0f)
@@ -62,6 +65,15 @@ namespace ChristmasCouple.Enemies
 
             if (ChristmasCouple.Core.AudioService.Instance != null)
                 ChristmasCouple.Core.AudioService.Instance.Play("death", 0.7f);
+
+            ChristmasCouple.Core.ImpactFX.Burst(transform.position + Vector3.up, ChristmasCouple.Core.MaterialFactory.WarmGold, 16, 0.18f);
+            ChristmasCouple.Core.CoinPickup.Drop(transform.position, Random.Range(1, 4));
+
+            if (maxHealth >= 200f)
+                ChristmasCouple.Core.CoinPickup.DropValuable(transform.position, 25);
+
+            if (ChristmasCouple.Core.ComboTracker.Instance != null)
+                ChristmasCouple.Core.ComboTracker.Instance.RegisterKill();
 
             // Petite chute d'échelle avant suppression.
             float t = 0f;

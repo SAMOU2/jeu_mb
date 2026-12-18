@@ -32,7 +32,7 @@ namespace ChristmasCouple.Core
             ambienceSource = gameObject.AddComponent<AudioSource>();
             ambienceSource.playOnAwake = false;
             ambienceSource.loop = true;
-            ambienceSource.volume = 0.10f;
+            ambienceSource.volume = 0.10f * GameSettings.Volume;
 
             BuildClips();
         }
@@ -46,13 +46,19 @@ namespace ChristmasCouple.Core
             }
         }
 
+        private void Update()
+        {
+            if (ambienceSource != null)
+                ambienceSource.volume = 0.10f * GameSettings.Volume;
+        }
+
         public void Play(string id, float volume = 1f, float pitchVariation = 0.08f)
         {
             if (sfxSource == null || !clips.TryGetValue(id, out AudioClip clip))
                 return;
 
             sfxSource.pitch = 1f + Random.Range(-pitchVariation, pitchVariation);
-            sfxSource.PlayOneShot(clip, volume);
+            sfxSource.PlayOneShot(clip, volume * GameSettings.Volume);
         }
 
         private void BuildClips()
@@ -82,6 +88,11 @@ namespace ChristmasCouple.Core
 
             clips["wave"] = Synthesize("wave", 0.55f,
                 t => Tone(t, 0.55f, 220f, 0.18f) + Tone(t, 0.55f, 277f, 0.13f) + Tone(t, 0.55f, 330f, 0.12f));
+
+            clips["coin"] = Synthesize("coin", 0.18f,
+                t => t < 0.08f
+                    ? Tone(t, 0.08f, 1318f, 0.24f)
+                    : Tone(t - 0.08f, 0.10f, 1760f, 0.22f));
 
             clips["wind"] = Synthesize("wind", 3f,
                 t => (Mathf.PerlinNoise(t * 2.2f, 7.7f) * 2f - 1f) * 0.40f * (0.75f + 0.25f * Mathf.Sin(t * 2.1f)));

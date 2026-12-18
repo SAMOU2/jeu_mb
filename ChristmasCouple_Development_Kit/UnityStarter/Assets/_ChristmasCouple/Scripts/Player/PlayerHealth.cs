@@ -52,6 +52,9 @@ namespace ChristmasCouple.Player
             if (AudioService.Instance != null)
                 AudioService.Instance.Play("hurt", 0.9f);
 
+            ChristmasCouple.UI.WorldSpaceHUD.ShowDamage(transform.position + Vector3.up * 2f, damage.Amount, false);
+            ImpactFX.Burst(transform.position + Vector3.up, new Color(1f, 0.35f, 0.3f), 10, 0.14f);
+
             PlayerAnimator animator = GetComponent<PlayerAnimator>();
             if (animator != null)
                 animator.PlayHit();
