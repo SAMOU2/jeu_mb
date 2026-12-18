@@ -23,8 +23,10 @@ namespace ChristmasCouple.Core
             go.AddComponent<SkySystem>();
 
             ParticleSystem stars = go.AddComponent<ParticleSystem>();
+            stars.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
             ParticleSystem.MainModule main = stars.main;
+            main.playOnAwake = false;
             main.loop = true;
             main.startLifetime = 4f;
             main.startSpeed = 0f;

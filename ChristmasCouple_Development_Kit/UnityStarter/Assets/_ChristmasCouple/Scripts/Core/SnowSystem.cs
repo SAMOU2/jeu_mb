@@ -16,8 +16,10 @@ namespace ChristmasCouple.Core
             go.transform.position = center + Vector3.up * height;
 
             ParticleSystem ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
             ParticleSystem.MainModule main = ps.main;
+            main.playOnAwake = false;
             main.loop = true;
             main.startLifetime = new ParticleSystem.MinMaxCurve(7f, 11f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(0.5f, 1.1f);
@@ -48,6 +50,8 @@ namespace ChristmasCouple.Core
             if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", Color.white);
             if (material.HasProperty("_Color")) material.SetColor("_Color", Color.white);
             renderer.material = material;
+
+            ps.Play();
 
             return go.AddComponent<SnowSystem>();
         }
