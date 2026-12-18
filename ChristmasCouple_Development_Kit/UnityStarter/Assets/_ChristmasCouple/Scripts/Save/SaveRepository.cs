@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
+#pragma warning disable UAL0010, UAL0013 // Gestion manuelle du lifecycle statique.
+
 namespace ChristmasCouple.Save
 {
     /// <summary>Profil local du joueur (TDD §5 Save : PlayerProfile).</summary>

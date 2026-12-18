@@ -5,6 +5,8 @@ using UnityEngine;
 using ChristmasCouple.Definitions;
 using Random = UnityEngine.Random;
 
+#pragma warning disable UAL0010, UAL0013 // Gestion manuelle du lifecycle statique.
+
 namespace ChristmasCouple.Enemies
 {
     /// <summary>

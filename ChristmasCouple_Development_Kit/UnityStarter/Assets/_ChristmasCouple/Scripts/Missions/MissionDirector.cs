@@ -7,6 +7,8 @@ using ChristmasCouple.Definitions;
 using ChristmasCouple.Enemies;
 using ChristmasCouple.Progression;
 
+#pragma warning disable UAL0010, UAL0013 // Gestion manuelle du lifecycle statique.
+
 namespace ChristmasCouple.Missions
 {
     /// <summary>
