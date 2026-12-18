@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using ChristmasCouple.Enemies;
 
+#pragma warning disable UAL0010, UAL0013 // Gestion manuelle du lifecycle statique.
+
 namespace ChristmasCouple.UI
 {
     /// <summary>
@@ -72,7 +74,7 @@ namespace ChristmasCouple.UI
         {
             foreach (EnemyHealth enemy in EnemyHealth.Active)
             {
-                if (enemy == null || !enemy.Active)
+                if (enemy == null || !enemy.IsAlive)
                     continue;
 
                 Vector3 screen = worldCamera.WorldToScreenPoint(enemy.transform.position + Vector3.up * 1.9f);

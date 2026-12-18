@@ -2,6 +2,8 @@ using UnityEngine;
 using ChristmasCouple.Core;
 using ChristmasCouple.Missions;
 
+#pragma warning disable UAL0010, UAL0013 // Gestion manuelle du lifecycle statique.
+
 namespace ChristmasCouple.UI
 {
     /// <summary>
