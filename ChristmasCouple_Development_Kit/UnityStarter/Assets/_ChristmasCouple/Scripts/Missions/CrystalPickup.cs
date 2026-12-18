@@ -61,6 +61,9 @@ namespace ChristmasCouple.Missions
             if (MissionDirector.Instance != null)
                 MissionDirector.Instance.NotifyCrystalCollected(this);
 
+            if (AudioService.Instance != null)
+                AudioService.Instance.Play("pickup");
+
             Destroy(gameObject);
         }
     }

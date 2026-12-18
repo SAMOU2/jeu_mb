@@ -4,6 +4,7 @@ using UnityEngine.SceneManagement;
 using ChristmasCouple.CameraSystem;
 using ChristmasCouple.Combat;
 using ChristmasCouple.Player;
+using ChristmasCouple.Save;
 
 namespace ChristmasCouple.Core
 {
@@ -43,6 +44,7 @@ namespace ChristmasCouple.Core
             BuildTree();
             BuildHouses();
             BuildLamps();
+            SnowSystem.Create(Vector3.zero);
             BuildSpawnPoints(context);
             BuildProjectileTemplate(context);
             BuildPlayer(context);
@@ -132,6 +134,31 @@ namespace ChristmasCouple.Core
                 MaterialFactory.Create(MaterialFactory.WarmGold, 0.7f, MaterialFactory.WarmGold);
 
             MaterialFactory.CreateLight(star, LightType.Point, MaterialFactory.WarmGold, 1.4f, 12f);
+
+            // Guirlande lumineuse si débloquée (progression visible — GDD §7).
+            if (SaveRepository.Progression.unlockedDecorations.Contains("decoration:guirlande_1"))
+                BuildGarland(tree.transform);
+        }
+
+        private static void BuildGarland(Transform tree)
+        {
+            for (int i = 0; i < 18; i++)
+            {
+                float t = i / 17f;
+                float angle = t * Mathf.PI * 5f;
+                float radius = Mathf.Lerp(2.3f, 0.7f, t);
+                float y = Mathf.Lerp(1.1f, 5.6f, t);
+
+                GameObject bulb = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                Object.DestroyImmediate(bulb.GetComponent<Collider>());
+                bulb.name = "Guirlande";
+                bulb.transform.SetParent(tree, false);
+                bulb.transform.localPosition = new Vector3(Mathf.Cos(angle) * radius, y, Mathf.Sin(angle) * radius);
+                bulb.transform.localScale = Vector3.one * 0.16f;
+
+                Color color = i % 2 == 0 ? MaterialFactory.WarmGold : MaterialFactory.MagicCyan;
+                bulb.GetComponent<Renderer>().sharedMaterial = MaterialFactory.Create(color, 0.7f, color * 1.6f);
+            }
         }
 
         private static void CreateCone(Transform parent, Vector3 localPosition, float radius, float height)
@@ -258,6 +285,18 @@ namespace ChristmasCouple.Core
             template.GetComponent<Renderer>().sharedMaterial =
                 MaterialFactory.Create(MaterialFactory.Snow, 0.6f, MaterialFactory.MagicCyan * 0.6f);
             template.AddComponent<Projectile>();
+
+            TrailRenderer trail = template.AddComponent<TrailRenderer>();
+            trail.time = 0.22f;
+            trail.startWidth = 0.16f;
+            trail.endWidth = 0.01f;
+            trail.minVertexDistance = 0.05f;
+            Shader trailShader = Shader.Find("Sprites/Default");
+            if (trailShader != null)
+                trail.material = new Material(trailShader);
+            trail.startColor = new Color(0.75f, 0.93f, 1f, 0.9f);
+            trail.endColor = new Color(0.75f, 0.93f, 1f, 0f);
+
             template.SetActive(false);
 
             context.ProjectilePrefab = template;
@@ -310,6 +349,8 @@ namespace ChristmasCouple.Core
             // Composants gameplay (TDD §5 Player).
             player.AddComponent<PlayerInputRouter>();
             player.AddComponent<PlayerMotor>();
+            player.AddComponent<PlayerDodge>();
+            player.AddComponent<PlayerAnimator>();
             PlayerCombat combat = player.AddComponent<PlayerCombat>();
             combat.SetProjectilePrefab(context.ProjectilePrefab);
             player.AddComponent<PlayerHealth>();

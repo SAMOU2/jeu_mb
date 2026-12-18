@@ -39,6 +39,11 @@ namespace ChristmasCouple.Player
             cooldown.Start(cooldownDuration);
             StartCoroutine(VisualPulse());
 
+            if (AudioService.Instance != null)
+                AudioService.Instance.Play("nova", 0.9f);
+
+            ChristmasCouple.CameraSystem.ThirdPersonCamera.Shake(0.22f, 0.3f);
+
             for (int i = EnemyHealth.Active.Count - 1; i >= 0; i--)
             {
                 EnemyHealth enemy = EnemyHealth.Active[i];

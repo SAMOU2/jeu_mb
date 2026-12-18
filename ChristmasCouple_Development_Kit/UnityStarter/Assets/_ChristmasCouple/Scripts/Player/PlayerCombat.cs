@@ -67,6 +67,12 @@ namespace ChristmasCouple.Player
         {
             cooldown.Start(fireCooldown);
 
+            if (AudioService.Instance != null)
+                AudioService.Instance.Play("throw", 0.7f);
+
+            if (multiplier > 1f)
+                ChristmasCouple.CameraSystem.ThirdPersonCamera.Shake(0.14f, 0.18f);
+
             if (projectilePrefab == null || ObjectPool.Instance == null)
                 return;
 

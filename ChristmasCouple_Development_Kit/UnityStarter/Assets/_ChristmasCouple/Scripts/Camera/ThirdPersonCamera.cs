@@ -21,6 +21,18 @@ namespace ChristmasCouple.CameraSystem
         private float yaw;
         private float pitch = 22f;
 
+        private static float shakeStrength;
+        private static float shakeEndTime;
+
+        /// <summary>Secousse caméra (impacts, nova, boss).</summary>
+        public static void Shake(float strength, float duration)
+        {
+            if (strength > shakeStrength)
+                shakeStrength = strength;
+
+            shakeEndTime = Mathf.Max(shakeEndTime, Time.time + duration);
+        }
+
         private void LateUpdate()
         {
             if (target == null)
@@ -49,6 +61,16 @@ namespace ChristmasCouple.CameraSystem
 
             Quaternion orbit = Quaternion.Euler(pitch, yaw, 0f);
             Vector3 desiredPosition = target.position + orbit * offset;
+
+            if (Time.time < shakeEndTime && shakeStrength > 0f)
+            {
+                float falloff = Mathf.Clamp01((shakeEndTime - Time.time) * 4f);
+                desiredPosition += Random.insideUnitSphere * (shakeStrength * falloff);
+            }
+            else
+            {
+                shakeStrength = 0f;
+            }
 
             transform.position = Vector3.SmoothDamp(
                 transform.position,

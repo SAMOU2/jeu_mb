@@ -54,6 +54,9 @@ namespace ChristmasCouple.Core
 
             managers.AddComponent<MissionDirector>();
 
+            AudioService audio = AudioService.Create();
+            audio.PlayAmbience();
+
             // Interface (HUD + contrôles tactiles + écrans).
             GameObject ui = new GameObject("GameUI");
             ui.AddComponent<TouchControls>();

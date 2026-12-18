@@ -16,6 +16,30 @@ namespace ChristmasCouple.UI
         private GUIStyle textStyle;
         private GUIStyle barStyle;
         private bool stylesReady;
+        private GUIStyle bannerStyle;
+        private string bannerText = "";
+        private float bannerUntil;
+
+        private void OnEnable()
+        {
+            if (WaveDirector.Instance != null)
+                WaveDirector.Instance.WaveStarted += OnWaveStarted;
+        }
+
+        private void OnDisable()
+        {
+            if (WaveDirector.Instance != null)
+                WaveDirector.Instance.WaveStarted -= OnWaveStarted;
+        }
+
+        private void OnWaveStarted(int index)
+        {
+            bannerText = $"VAGUE {index}";
+            bannerUntil = Time.time + 2.2f;
+
+            if (AudioService.Instance != null)
+                AudioService.Instance.Play("wave", 0.8f);
+        }
 
         private void OnGUI()
         {
@@ -24,6 +48,15 @@ namespace ChristmasCouple.UI
                 return;
 
             EnsureStyles();
+
+            // Bannière de vague.
+            if (Time.time < bannerUntil && !string.IsNullOrEmpty(bannerText))
+            {
+                Color previous = GUI.color;
+                GUI.color = new Color(1f, 0.9f, 0.5f, Mathf.Clamp01((bannerUntil - Time.time) * 1.2f));
+                GUI.Label(new Rect(0f, Screen.height * 0.32f, Screen.width, 60f), bannerText, bannerStyle);
+                GUI.color = previous;
+            }
 
             // Objectif courant (centre haut).
             MissionDirector mission = MissionDirector.Instance;
@@ -110,6 +143,14 @@ namespace ChristmasCouple.UI
 
             barStyle = new GUIStyle(GUI.skin.box);
             barStyle.normal.background = Texture2D.whiteTexture;
+
+            bannerStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 46,
+                alignment = TextAnchor.MiddleCenter,
+                fontStyle = FontStyle.Bold
+            };
+            bannerStyle.normal.textColor = Color.white;
 
             stylesReady = true;
         }

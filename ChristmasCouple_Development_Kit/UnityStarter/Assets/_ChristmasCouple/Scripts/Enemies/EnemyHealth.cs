@@ -60,6 +60,9 @@ namespace ChristmasCouple.Enemies
             dead = true;
             Died?.Invoke(this);
 
+            if (ChristmasCouple.Core.AudioService.Instance != null)
+                ChristmasCouple.Core.AudioService.Instance.Play("death", 0.7f);
+
             // Petite chute d'échelle avant suppression.
             float t = 0f;
             Vector3 startScale = transform.localScale;

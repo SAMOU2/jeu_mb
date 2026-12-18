@@ -53,6 +53,9 @@ namespace ChristmasCouple.Combat
                 if (damageable.Team == faction)
                     continue;
 
+                if (AudioService.Instance != null)
+                    AudioService.Instance.Play("hit", 0.8f);
+
                 damageable.TakeDamage(new DamageInfo(damage, faction, transform.position, gameObject));
                 Despawn();
                 return;

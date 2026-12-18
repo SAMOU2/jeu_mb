@@ -29,6 +29,9 @@ namespace ChristmasCouple.Player
         public float CurrentHealth => health;
         public float MaxHealth => maxHealth;
 
+        /// <summary>Invulnérabilité temporaire (esquive).</summary>
+        public bool Invulnerable { get; set; }
+
         public event Action<float> HealthChanged;
 
         private void Awake()
@@ -40,11 +43,18 @@ namespace ChristmasCouple.Player
 
         public void TakeDamage(in DamageInfo damage)
         {
-            if (!IsAlive || respawning || damage.Source != Faction.Enemy)
+            if (!IsAlive || respawning || Invulnerable || damage.Source != Faction.Enemy)
                 return;
 
             health = Mathf.Max(0f, health - damage.Amount);
             HealthChanged?.Invoke(Health01);
+
+            if (AudioService.Instance != null)
+                AudioService.Instance.Play("hurt", 0.9f);
+
+            PlayerAnimator animator = GetComponent<PlayerAnimator>();
+            if (animator != null)
+                animator.PlayHit();
 
             if (health <= 0f)
                 StartCoroutine(DeathRoutine());
