@@ -15,8 +15,10 @@ namespace ChristmasCouple.Core
             go.transform.position = position;
 
             ParticleSystem particles = go.AddComponent<ParticleSystem>();
+            particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
             ParticleSystem.MainModule main = particles.main;
+            main.playOnAwake = false;
             main.duration = 0.25f;
             main.loop = false;
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.25f, 0.6f);
