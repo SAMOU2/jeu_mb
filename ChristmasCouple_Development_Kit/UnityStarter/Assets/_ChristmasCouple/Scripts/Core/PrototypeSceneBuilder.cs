@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using ChristmasCouple.CameraSystem;
 using ChristmasCouple.Combat;
 using ChristmasCouple.Player;
@@ -27,7 +28,16 @@ namespace ChristmasCouple.Core
         {
             PrototypeContext context = new PrototypeContext();
 
+            // Nettoyage : retire caméras et lumières de la scène template.
+            CleanupTemplateObjects();
+
+            // Éclairage de nuit doux : ambient + lumière lunaire.
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.55f, 0.62f, 0.75f);
+
+            GameObject moon = new GameObject("MoonLight");
+            moon.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+            MaterialFactory.CreateLight(moon, LightType.Directional, new Color(0.85f, 0.9f, 1f), 0.85f);
 
             BuildGround();
             BuildTree();
@@ -44,13 +54,28 @@ namespace ChristmasCouple.Core
         private static void CleanupTemplateObjects()
         {
             // Évite les doublons (caméra en double, Camera.main ambigu, lumières multiples).
-            foreach (Camera cam in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None))
-                Object.Destroy(cam.gameObject);
+            // Utilise uniquement l'API Scene — aucune méthode obsolète.
+            Scene scene = SceneManager.GetActiveScene();
+            if (!scene.IsValid())
+                return;
 
-            foreach (Light light in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+            GameObject[] roots = scene.GetRootGameObjects();
+            foreach (GameObject root in roots)
             {
-                if (light.type == LightType.Directional)
-                    Object.Destroy(light.gameObject);
+                if (root == null)
+                    continue;
+
+                foreach (Camera cam in root.GetComponentsInChildren<Camera>(true))
+                {
+                    if (cam != null)
+                        Object.Destroy(cam.gameObject);
+                }
+
+                foreach (Light light in root.GetComponentsInChildren<Light>(true))
+                {
+                    if (light != null && light.type == LightType.Directional)
+                        Object.Destroy(light.gameObject);
+                }
             }
         }
 

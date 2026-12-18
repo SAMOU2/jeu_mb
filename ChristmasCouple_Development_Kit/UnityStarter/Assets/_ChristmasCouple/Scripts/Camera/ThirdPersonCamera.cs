@@ -25,11 +25,19 @@ namespace ChristmasCouple.CameraSystem
         {
             if (target == null)
             {
-                PlayerMotor player = FindFirstObjectByType<PlayerMotor>();
-                if (player == null)
-                    return;
+                // Recherche du joueur sans API obsolète : singleton puis tag.
+                if (PlayerInputRouter.Instance != null)
+                {
+                    target = PlayerInputRouter.Instance.transform;
+                }
+                else
+                {
+                    GameObject player = GameObject.FindGameObjectWithTag("Player");
+                    if (player == null)
+                        return;
 
-                target = player.transform;
+                    target = player.transform;
+                }
             }
 
             if (PlayerInputRouter.Instance != null)
